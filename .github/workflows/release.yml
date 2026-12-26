@@ -4,12 +4,18 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and publish
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: android-release-${{ github.ref }}
+  group: android-release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -20,6 +26,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Set up JDK 17 (Temurin)
         uses: actions/setup-java@v4
@@ -30,6 +38,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
       - name: Ensure Gradle wrapper is executable
         run: chmod +x ./gradlew
@@ -63,8 +73,10 @@ jobs:
 
       - name: Rename versioned APK and generate SHA-256 checksums
         id: package
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${RELEASE_TAG}"
           SRC_APK=$(find app/build/outputs/apk/release -maxdepth 1 -name "*.apk" ! -name "*unsigned*" | head -n 1)
           if [ -z "$SRC_APK" ]; then
             echo "::error::No signed release APK found in app/build/outputs/apk/release"
@@ -83,10 +95,10 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: "CSE Tracker Pro ${{ github.ref_name }}"
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: "CSE Tracker Pro ${{ inputs.tag || github.ref_name }}"
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           files: |
             ${{ steps.package.outputs.apk_path }}
             ${{ steps.package.outputs.sums_path }}
