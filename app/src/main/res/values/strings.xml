@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">CSE Tracker Pro</string>
+    <string name="notif_channel_alerts_name">CSE Price &amp; Watch Alerts</string>
+    <string name="notif_channel_alerts_desc">Alerts when watched Colombo Stock Exchange positions hit targets, stops, or price triggers.</string>
+</resources>

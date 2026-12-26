@@ -1,0 +1,20 @@
+# Gradle & build outputs
+.gradle/
+build/
+app/build/
+.kotlin/
+captures/
+*.apk
+*.aab
+
+# Local configuration & secrets (NEVER commit these)
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.b64
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
